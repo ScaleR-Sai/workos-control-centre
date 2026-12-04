@@ -38,7 +38,10 @@ export default defineConfig(({ command, mode }) => {
         server: { entry: "server" },
       }),
       ...(command === "build"
-        ? [nitro({ preset: process.env["NITRO_PRESET"] ?? "node-server" })]
+        ? [nitro({
+            // Explicit NITRO_PRESET wins; on Vercel (VERCEL=1) build its output format; else Node.
+            preset: process.env["NITRO_PRESET"] ?? (process.env["VERCEL"] ? "vercel" : "node-server"),
+          })]
         : []),
       viteReact(),
     ],
