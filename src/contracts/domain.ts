@@ -39,7 +39,8 @@ export interface Lead { id: ID; name: string; company: string; email: string; so
 export interface Contact { id: ID; name: string; role: string; emails: string[]; phone: string | null; primary: boolean }
 export interface Client {
   id: ID; name: string; industry: string; status: "active" | "onboarding" | "at_risk" | "paused" | "archived";
-  ownerId: ID; contacts: Contact[]; lifetimeValue: Money; outstanding: Money; lastActivity: ISODate | null;
+  /** Null (redacted) for callers without finance.read. */
+  ownerId: ID; contacts: Contact[]; lifetimeValue: Money | null; outstanding: Money | null; lastActivity: ISODate | null;
   nextFollowUp: ISODate | null; health: number | null; tags: string[]; possibleDuplicateOf: ID | null; version: number;
 }
 export interface ClientNote { id: ID; clientId: ID; body: string; authorId: ID; at: ISODate }
@@ -49,7 +50,7 @@ export type Health = "on_track" | "at_risk" | "off_track" | "done";
 export interface Milestone { id: ID; title: string; due: ISODate; done: boolean }
 export interface Project {
   id: ID; name: string; clientId: ID; ownerId: ID; status: "planning" | "active" | "on_hold" | "completed" | "handover";
-  health: Health; progress: number; start: ISODate; due: ISODate; budget: Money; spent: Money; teamIds: ID[];
+  health: Health; progress: number; start: ISODate; due: ISODate; budget: Money | null; spent: Money | null; teamIds: ID[];
   milestones: Milestone[]; risks: string[]; version: number;
 }
 export type TaskState = "todo" | "in_progress" | "blocked" | "awaiting_external" | "in_review" | "done";
@@ -65,7 +66,8 @@ export interface Invoice { id: ID; number: string; clientId: ID; issued: ISODate
 export interface Payment { id: ID; invoiceId: ID; amount: Money; receivedOn: ISODate; reference: string; recordedBy: ID }
 export interface Expense { id: ID; description: string; category: string; amount: Money; date: ISODate; status: "pending_approval" | "approved" | "paid" | "rejected"; submittedBy: ID; decidedBy: ID | null }
 export type AccountType = "asset" | "liability" | "equity" | "income" | "expense";
-export interface LedgerAccount { code: string; name: string; type: AccountType; balance: Money }
+/** `balance` is null (redacted) for callers without finance.read. */
+export interface LedgerAccount { code: string; name: string; type: AccountType; balance: Money | null }
 export interface JournalLine { account: string; debitMinor: number; creditMinor: number }
 export interface JournalEntry { id: ID; date: ISODate; memo: string; lines: JournalLine[]; postedBy: ID; source: "manual" | "invoice" | "payment" | "expense" | "reversal"; currency: Currency; reversesId: ID | null }
 export interface FinancialPeriod { id: ID; label: string; startsOn: ISODate; endsOn: ISODate; status: "open" | "closed"; closedBy: ID | null; closedAt: ISODate | null }

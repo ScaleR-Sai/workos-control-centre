@@ -299,6 +299,7 @@ export function ProjectsArea({ focus }: { focus?: string | undefined }) {
                 {
                   header: "Budget used",
                   cell: (p) => {
+                    if (!p.spent || !p.budget) return <span className="text-xs">—</span>;
                     const pct = budgetUsedPct(norm(p.spent), norm(p.budget));
                     return (
                       <span className="tabular text-xs">
