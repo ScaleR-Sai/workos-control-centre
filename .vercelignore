@@ -1,0 +1,9 @@
+# Never upload local secrets or build output; Vercel uses its own environment variables.
+.env
+.env.*
+!.env.example
+node_modules
+.output
+.vercel
+.nitro
+.tanstack
