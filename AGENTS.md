@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Control Centre rules
+- All data goes through `src/lib/cc/services.ts` interfaces; the unconnected adapter returns explicit errors. Why: the backend is built separately and fake data must never look live.
+- Section content (capabilities, actions, WorkOSystem effects, contracts) lives in `src/lib/cc/sections.ts`; `/$section` renders it, with custom areas in `src/components/cc/areas`. Why: one source for IA and docs.
+- Sensitive actions use `SafeAction` (reason, confirmation, approval flag, impact). Why: consistent safeguards and audit.
+- `src/lib/cc/permissions.ts` only explains access; the backend enforces. Why: hiding UI is not authorization.
+- No Base44 and no permanent Lovable Cloud dependency. Why: Scale-R must be able to export and migrate.
+- Status docs: `docs/CONTROL_CENTRE.md`.
