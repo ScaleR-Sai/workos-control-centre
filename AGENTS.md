@@ -30,9 +30,11 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Control Centre rules
-- All data goes through `src/lib/cc/services.ts` interfaces; the unconnected adapter returns explicit errors. Why: the backend is built separately and fake data must never look live.
-- Section content (capabilities, actions, WorkOSystem effects, contracts) lives in `src/lib/cc/sections.ts`; `/$section` renders it, with custom areas in `src/components/cc/areas`. Why: one source for IA and docs.
-- Sensitive actions use `SafeAction` (reason, confirmation, approval flag, impact). Why: consistent safeguards and audit.
-- `src/lib/cc/permissions.ts` only explains access; the backend enforces. Why: hiding UI is not authorization.
-- No Base44 and no permanent Lovable Cloud dependency. Why: Scale-R must be able to export and migrate.
-- Status docs: `docs/CONTROL_CENTRE.md`.
+- This app is separate from WorkOSystem: never import its files. Shared code arrives only through `src/contracts/` (vendored from `workos-platform`, do not edit). Why: each app must be extractable into its own repository.
+- Reads go through `src/lib/cc/api.ts` (views); writes through `mutate()` (checked RPCs). Why: the database authorises, validates and audits every change.
+- Service-role code lives only in `src/server/` and is used only from server functions after the database has authorised the caller. Why: the key bypasses row-level security.
+- Sensitive actions use `Action` (kit.tsx): reason, confirmation, approval flag, impact. Why: consistent safeguards and audit.
+- Hiding a control is never authorization; the backend enforces every permission.
+- No fabricated data: empty, unconnected and forbidden states say what they are.
+- Portable build (vite.config.ts, NITRO_PRESET). No Lovable/Base44 runtime dependency.
+- Status docs: `docs/CONTROL_CENTRE.md`, `../READINESS_REPORT.md`.

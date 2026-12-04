@@ -1,32 +1,42 @@
-# Scale-R WorkOSystem Control Centre — implementation status
+# Scale-R WorkOSystem Control Centre
 
-Frontend only. No backend is connected; every data read goes through
-`src/lib/cc/services.ts`, which currently uses `unconnectedAdapter` and returns
-explicit `unconnected` errors. Nothing is fabricated.
+The administrative and operational app for WorkOSystem. It is a **separate application**
+with its own build and deployment; it shares nothing with WorkOSystem except:
 
-## Completed (frontend)
-- Shared visual foundation: tokens in `src/styles.css` (brand blue from the Scale-R logo, Manrope + JetBrains Mono, light/dark).
-- Shell: sidebar grouped Governance / Business / Technical, header, ⌘K search, notifications, profile, theme, breadcrumbs, back-to-WorkOSystem, mobile drawer, dev-build banner.
-- Overview with source-labelled signals (unknown until connected) and queues.
-- All sections in `src/lib/cc/sections.ts` with capabilities, safeguarded actions, WorkOSystem effects, edge cases and backend contracts.
-- Users & identity (directory, lifecycle, identity-linking model), Roles & permissions (explainer + matrix), Automation control.
-- Safeguarded actions (`SafeAction`): permission named, reason required, typed confirmation for destructive, second-approver flag, impact on WorkOSystem.
-- Typed contracts: `src/lib/cc/types.ts`. Provisional policy: `src/lib/cc/permissions.ts` (tested).
+- the backend (Supabase project built from `workos-platform/supabase/migrations`), and
+- the platform contracts, vendored into `src/contracts/` (do not edit — see below).
 
-## Remaining frontend
-- Record detail views (user profile, client, execution detail) once data shapes are confirmed.
-- URL-backed filters for directories.
-- Sign-in flow against the shared identity service.
+## Architecture
 
-## Backend dependencies / API contracts
-Listed per section in `sections.ts` (`backend`). All sensitive operations must:
-check permission server-side, write a server-signed audit record, return its id,
-honour idempotency keys, and enforce two-person approval where flagged.
+| Concern | Where |
+| --- | --- |
+| Reads | `src/lib/cc/api.ts` → Supabase public views (row-level security applies) |
+| Writes | `mutate(rpc, payload)` → checked database functions (permission, validation, audit, idempotency) |
+| Auth-admin operations | `src/lib/cc/admin.functions.ts` (TanStack Start server functions). Each calls the database *as the caller* first; only then uses the service role (`src/server/`, never bundled for the browser) |
+| Session & permissions | `src/lib/cc/session.tsx` → `my_session()`; UI hides what you can't do, the database refuses it regardless |
+| Version handshake | `platform_meta()` vs `CONTRACT_VERSION`; incompatible builds stop at an "Update required" screen |
+| Realtime | `useRealtimeInvalidation` — row changes from either app refresh the matching screens |
+| Areas | `src/components/cc/areas/*` (one component per section in `src/lib/cc/sections.ts`) |
+| Guarded actions | `Action` in `src/components/cc/kit.tsx`: permission named, reason recorded, typed CONFIRM for destructive, two-person where required |
 
-## Main WorkOSystem dependencies
-Shared: design tokens, permission keys (`Permission`), role keys, audit and notification conventions, feature flags. Per-section effects are in `mainAppEffects`.
+## Contracts
 
-## Decisions requiring verification
-- Final role model (provisional roles from previous system).
-- Supabase as backend.
-- WorkOSystem URL for the "Back to WorkOSystem" link (placeholder anchor).
+`src/contracts/` is generated from `workos-platform/contracts` by
+`npm run contracts:sync` in `workos-platform`. `src/contracts/integrity.test.ts` fails if a
+vendored file is edited here; `npm run contracts:check` (platform) fails if the two apps differ.
+
+## Running
+
+```sh
+cp .env.example .env        # fill in the Supabase values
+npm install                 # or: bun install
+npm run dev                 # http://localhost:5174
+npm run build && node .output/server/index.mjs
+```
+
+Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` the app shows a "Backend not configured"
+screen rather than any data.
+
+## Status
+
+See `../READINESS_REPORT.md` for verified/incomplete/blocked items.

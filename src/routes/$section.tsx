@@ -3,6 +3,8 @@ import { sectionBySlug } from "@/lib/cc/sections";
 import { SectionView } from "@/components/cc/SectionView";
 
 export const Route = createFileRoute("/$section")({
+  validateSearch: (s: Record<string, unknown>): { focus?: string } =>
+    typeof s["focus"] === "string" && s["focus"].length <= 64 ? { focus: s["focus"] } : {},
   loader: ({ params }) => {
     const s = sectionBySlug(params.section);
     if (!s) throw notFound();
@@ -21,11 +23,16 @@ export const Route = createFileRoute("/$section")({
       : [{ title: "Not found — Scale-R Control Centre" }, { name: "robots", content: "noindex" }],
   }),
   component: Page,
-  notFoundComponent: () => <div className="py-20 text-center text-sm text-muted-foreground">This area doesn't exist.</div>,
-  errorComponent: () => <div className="py-20 text-center text-sm text-muted-foreground">This area didn't load.</div>,
+  notFoundComponent: () => (
+    <div className="py-20 text-center text-sm text-muted-foreground">This area doesn't exist.</div>
+  ),
+  errorComponent: () => (
+    <div className="py-20 text-center text-sm text-muted-foreground">This area didn't load.</div>
+  ),
 });
 
 function Page() {
   const { slug } = Route.useLoaderData();
-  return <SectionView slug={slug} />;
+  const { focus } = Route.useSearch();
+  return <SectionView key={slug} slug={slug} focus={focus} />;
 }

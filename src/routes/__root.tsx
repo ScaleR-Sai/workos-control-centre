@@ -11,8 +11,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/cc/AppShell";
+import { Gate } from "@/components/cc/Gate";
+import { SessionProvider } from "@/lib/cc/session";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -41,7 +42,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    // Hook point for an error-monitoring provider (none configured; see docs/REQUIRED_INPUTS.md).
   }, [error]);
 
   return (
@@ -77,20 +78,24 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Scale-R WorkOSystem Control Centre" },
-      { name: "description", content: "Administrative and operational control environment for Scale-R WorkOSystem." },
+      {
+        name: "description",
+        content: "Administrative and operational control environment for Scale-R WorkOSystem.",
+      },
       { name: "author", content: "Scale-R" },
       { property: "og:title", content: "Scale-R WorkOSystem Control Centre" },
-      { property: "og:description", content: "Administrative and operational control environment for Scale-R WorkOSystem." },
+      {
+        property: "og:description",
+        content: "Administrative and operational control environment for Scale-R WorkOSystem.",
+      },
       { property: "og:site_name", content: "Scale-R WorkOSystem" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
     links: [
       {
@@ -99,12 +104,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -132,10 +131,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppShell>
-        <Outlet />
-      </AppShell>
+      <SessionProvider>
+        <Gate>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </Gate>
+      </SessionProvider>
       <Toaster />
     </QueryClientProvider>
   );
