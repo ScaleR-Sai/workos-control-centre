@@ -39,4 +39,4 @@ screen rather than any data.
 
 ## Status
 
-See `../READINESS_REPORT.md` for verified/incomplete/blocked items.
+See the [readiness report](https://github.com/dirsai-org/workos-platform/blob/main/docs/READINESS_REPORT.md) in workos-platform for verified/incomplete/blocked items.

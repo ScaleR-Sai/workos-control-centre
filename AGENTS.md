@@ -37,4 +37,4 @@ use the editor.
 - Hiding a control is never authorization; the backend enforces every permission.
 - No fabricated data: empty, unconnected and forbidden states say what they are.
 - Portable build (vite.config.ts, NITRO_PRESET). No Lovable/Base44 runtime dependency.
-- Status docs: `docs/CONTROL_CENTRE.md`, `../READINESS_REPORT.md`.
+- Status docs: `docs/CONTROL_CENTRE.md`, the readiness report in workos-platform (`docs/READINESS_REPORT.md`).
